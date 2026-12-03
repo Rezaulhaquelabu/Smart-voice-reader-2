@@ -1,0 +1,54 @@
+name: smart_voice_reader
+description: "Smart Voice Reader – Bangla, English & Arabic text-to-speech reader for Windows and Android."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Documents
+  archive: ">=3.6.1 <5.0.0"        # DOCX / EPUB (zip)
+  xml: ">=6.5.0 <8.0.0"            # DOCX / EPUB XML
+  html: ^0.15.4                    # HTML / EPUB XHTML
+  pdfrx: ^3.0.0                    # PDF text + page rendering for OCR (PDFium)
+
+  # Audio, files, network, storage
+  audioplayers: ^6.5.0             # playback of synthesized speech (Android + Windows)
+  file_picker: 10.3.3              # open / save dialogs (pinned: stable API)
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
+  http: ^1.2.2
+
+  # UI
+  scrollable_positioned_list: ^0.3.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  msix: ^3.16.8                     # optional: dart run msix:create
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/windows/tts_host.ps1
+  fonts:
+    - family: NotoSansBengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali.ttf
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic.ttf
+
+msix_config:
+  display_name: Smart Voice Reader
+  publisher_display_name: Smart Voice Reader
+  identity_name: com.smartvoice.reader
+  msix_version: 1.0.0.0
+  logo_path: windows/runner/resources/app_icon.png
+  capabilities: internetClient
