@@ -20,6 +20,10 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Gradle settings
+        run: |
+          mkdir -p ~/.gradle
+          echo "kotlin.jvm.target.validation.mode=warning" >> ~/.gradle/gradle.properties
       - run: flutter pub get
       - name: Build APK
         run: |
