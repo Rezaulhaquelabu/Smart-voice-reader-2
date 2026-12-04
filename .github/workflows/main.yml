@@ -1,0 +1,75 @@
+name: Build Smart Voice Reader
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build APK
+        run: |
+          flutter build apk --release || (bash scripts/repair_platforms.sh && flutter pub get && flutter build apk --release)
+          cp build/app/outputs/flutter-apk/app-release.apk SmartVoiceReader.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: SmartVoiceReader.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build Windows
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { .\scripts\repair_platforms.ps1; flutter pub get; flutter build windows --release }
+      - name: Installer + portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath dist\SmartVoiceReader-portable-win64.zip
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\smart_voice_reader.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Smart Voice Reader (build ${{ github.run_number }})
+          body: |
+            Android: SmartVoiceReader.apk
+            Windows: SmartVoiceReader-Setup-*.exe অথবা portable zip
+          files: |
+            out/android-apk/*.apk
+            out/windows/*
