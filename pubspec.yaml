@@ -46,8 +46,8 @@ flutter:
         - asset: assets/fonts/NotoNaskhArabic.ttf
 
 msix_config:
-  display_name: Smart Voice Reader
-  publisher_display_name: Smart Voice Reader
+  display_name: Smart voice reader by Dr. Reza
+  publisher_display_name: Dr. Reza
   identity_name: com.smartvoice.reader
   msix_version: 1.0.0.0
   logo_path: windows/runner/resources/app_icon.png

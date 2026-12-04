@@ -41,7 +41,7 @@ class SmartVoiceReaderApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: services.settings,
         builder: (context, _) => MaterialApp(
-          title: 'Smart Voice Reader',
+          title: 'Smart voice reader by Dr. Reza',
           debugShowCheckedModeBanner: false,
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),

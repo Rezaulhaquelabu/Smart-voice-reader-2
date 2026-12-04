@@ -3,9 +3,9 @@
 ; Then compile:          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\smart_voice_reader.iss
 ; Output:                dist\SmartVoiceReader-Setup-<version>.exe
 
-#define AppName "Smart Voice Reader"
+#define AppName "Smart voice reader by Dr. Reza"
 #define AppVersion "1.0.0"
-#define AppPublisher "Smart Voice Reader"
+#define AppPublisher "Dr. Reza"
 #define AppExe "smart_voice_reader.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
 

@@ -149,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final doc = s.reader.document;
         return Scaffold(
           appBar: AppBar(
-            title: Text(doc?.title ?? 'Smart Voice Reader', overflow: TextOverflow.ellipsis),
+            title: Text(doc?.title ?? 'Smart voice reader by Dr. Reza', overflow: TextOverflow.ellipsis),
             actions: [
               IconButton(tooltip: 'Open file', icon: const Icon(Icons.folder_open), onPressed: _pickFile),
               PopupMenuButton<String>(
@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(Icons.record_voice_over, size: 72, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
-            Text('Smart Voice Reader', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+            Text('Smart voice reader by Dr. Reza', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             const Text('বাংলা • English • العربية — PDF, DOCX, DOC, TXT, EPUB, HTML', textAlign: TextAlign.center),
             const SizedBox(height: 24),

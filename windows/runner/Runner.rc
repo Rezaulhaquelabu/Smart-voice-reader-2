@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Smart Voice Reader" "\0"
-            VALUE "FileDescription", "Smart Voice Reader" "\0"
+            VALUE "CompanyName", "Dr. Reza" "\0"
+            VALUE "FileDescription", "Smart voice reader by Dr. Reza" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "smart_voice_reader" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Smart Voice Reader" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Dr. Reza" "\0"
             VALUE "OriginalFilename", "smart_voice_reader.exe" "\0"
-            VALUE "ProductName", "Smart Voice Reader" "\0"
+            VALUE "ProductName", "Smart voice reader by Dr. Reza" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
