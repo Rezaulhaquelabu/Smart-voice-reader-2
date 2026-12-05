@@ -131,6 +131,12 @@ class SettingsScreen extends StatelessWidget {
             ),
 
             _h(context, 'Display'),
+            SwitchListTile(
+              title: const Text('পড়ার সময় স্ক্রিন চালু রাখুন'),
+              subtitle: const Text('পড়া চলাকালীন ফোনের স্ক্রিন নিজে থেকে বন্ধ হবে না; থামালে আবার স্বাভাবিক নিয়মে বন্ধ হবে'),
+              value: st.keepScreenOn,
+              onChanged: (v) => st.keepScreenOn = v,
+            ),
             ListTile(
               title: Text('Font size: ${st.fontSize.round()}'),
               subtitle: Slider(min: 12, max: 40, value: st.fontSize, onChanged: (v) => st.fontSize = v),

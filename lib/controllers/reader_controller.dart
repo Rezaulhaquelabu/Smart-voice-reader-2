@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/document.dart';
+import '../core/screen_awake.dart';
 import '../core/settings.dart';
 import '../core/text/lang.dart';
 import '../core/text/language_segmenter.dart';
@@ -236,6 +237,7 @@ class ReaderController extends ChangeNotifier {
   }
 
   void _onSettings() {
+    _updateScreen();
     if (settings.speed != _lastSpeed) {
       _lastSpeed = settings.speed;
       if (_state == PlaybackState.playing) _player.setPlaybackRate(settings.speed);
@@ -274,12 +276,19 @@ class ReaderController extends ChangeNotifier {
 
   void _setState(PlaybackState s) {
     _state = s;
+    _updateScreen();
     notifyListeners();
+  }
+
+  void _updateScreen() {
+    final reading = _state == PlaybackState.playing || _state == PlaybackState.loading;
+    ScreenAwake.set(reading && settings.keepScreenOn);
   }
 
   @override
   void dispose() {
     _session++;
+    ScreenAwake.set(false);
     settings.removeListener(_onSettings);
     for (final s in _subs) {
       s.cancel();

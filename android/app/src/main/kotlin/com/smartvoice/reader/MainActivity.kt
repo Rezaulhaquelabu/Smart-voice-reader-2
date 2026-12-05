@@ -10,6 +10,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import android.view.WindowManager
 import com.googlecode.tesseract.android.TessBaseAPI
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -50,6 +51,18 @@ class MainActivity : FlutterActivity() {
                 handleTts(call, result)
             } catch (e: Exception) {
                 result.error("tts_error", e.message ?: e.toString(), null)
+            }
+        }
+        MethodChannel(messenger, "smart_voice_reader/screen").setMethodCallHandler { call, result ->
+            if (call.method == "keepOn") {
+                val on = call.argument<Boolean>("on") ?: false
+                runOnUiThread {
+                    if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+                result.success(null)
+            } else {
+                result.notImplemented()
             }
         }
         MethodChannel(messenger, "smart_voice_reader/ocr").setMethodCallHandler { call, result ->

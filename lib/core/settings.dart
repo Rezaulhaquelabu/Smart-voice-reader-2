@@ -33,6 +33,10 @@ class AppSettings extends ChangeNotifier {
   bool get fallbackOffline => _p.getBool('fallbackOffline') ?? true;
   set fallbackOffline(bool v) => _set('fallbackOffline', v);
 
+  /// Keep the screen on while reading aloud.
+  bool get keepScreenOn => _p.getBool('keepScreenOn') ?? true;
+  set keepScreenOn(bool v) => _set('keepScreenOn', v);
+
   double get fontSize => _p.getDouble('fontSize') ?? 19;
   set fontSize(double v) => _set('fontSize', v.clamp(12, 40));
 
