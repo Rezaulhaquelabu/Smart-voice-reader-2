@@ -58,7 +58,14 @@ class EpubExtractor {
       if (!(item.$2.contains('html') || item.$1.endsWith('.xhtml') || item.$1.endsWith('.html') || item.$1.endsWith('.htm'))) {
         continue;
       }
-      final path = _resolve(baseDir, Uri.decodeFull(item.$1.split('#').first));
+      final href = item.$1.split('#').first;
+      String decoded;
+      try {
+        decoded = Uri.decodeFull(href);
+      } on ArgumentError {
+        decoded = href; // a literal '%' in the file name
+      }
+      final path = _resolve(baseDir, decoded);
       final bytes = zipBytes(archive, path);
       if (bytes == null) continue;
       paragraphs.addAll(HtmlExtractor.extract(HtmlExtractor.decode(bytes)));

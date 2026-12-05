@@ -32,7 +32,8 @@ class DocumentLoader {
   }) async {
     final file = File(path);
     if (!await file.exists()) throw FileSystemException('File not found', path);
-    final name = file.uri.pathSegments.isNotEmpty ? Uri.decodeComponent(file.uri.pathSegments.last) : path;
+    // Plain file name; never URI-decode it (names may contain '%').
+    final name = path.split(RegExp(r'[\\/]')).lastWhere((p) => p.isNotEmpty, orElse: () => path);
     final dot = name.lastIndexOf('.');
     final ext = dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
     final title = dot > 0 ? name.substring(0, dot) : name;
@@ -83,6 +84,7 @@ class DocumentLoader {
           format: ext,
           ocrPages: pdf.ocrPages,
           scannedPages: pdf.scannedPages,
+          pdfSources: pdf.sources,
         );
       case 'png':
       case 'jpg':

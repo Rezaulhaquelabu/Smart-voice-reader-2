@@ -12,6 +12,7 @@ import 'package:smart_voice_reader/core/extract/doc_extractor.dart';
 import 'package:smart_voice_reader/core/extract/docx_extractor.dart';
 import 'package:smart_voice_reader/core/extract/epub_extractor.dart';
 import 'package:smart_voice_reader/core/extract/html_extractor.dart';
+import 'package:smart_voice_reader/core/extract/pdf_paragraphs.dart';
 import 'package:smart_voice_reader/core/extract/txt_extractor.dart';
 import 'package:smart_voice_reader/core/text/arabic_normalizer.dart';
 import 'package:smart_voice_reader/core/text/lang.dart';
@@ -109,6 +110,26 @@ void main() {
       final e = EpubExtractor.extract(fx('book.epub'));
       expect(e.title, 'বই পরীক্ষা');
       expect(e.paragraphs, ['প্রথম অধ্যায়। Chapter one.', 'الفصل الثاني.']);
+    });
+
+    test('PDF paragraphs keep character positions on the page', () {
+      const raw = 'Smart  voice reader is a long line that continues\n'
+          'on the next line and ends here.\n\n'
+          'হাইফেন-\nযুক্ত শব্দ। \uFE91\uFEB4\uFEE2 Allah\r\nNext';
+      final ps = PdfParagraphBuilder.build(raw);
+      expect(ps.length, 2);
+      expect(ps[0].text, 'Smart voice reader is a long line that continues on the next line and ends here.');
+      expect(ps[1].text, 'হাইফেনযুক্ত শব্দ। بسم Allah Next');
+      for (final p in ps) {
+        expect(p.sourceIndex.length, p.text.length);
+        for (var k = 0; k < p.text.length; k++) {
+          final src = raw[p.sourceIndex[k]];
+          final ch = p.text[k];
+          // Same char, or a space standing for a line break, or a normalized Arabic form.
+          expect(src == ch || ch == ' ' || raw.codeUnitAt(p.sourceIndex[k]) >= 0xFB50, isTrue);
+        }
+      }
+      expect(raw[ps[1].sourceIndex[ps[1].text.indexOf('ب')]], '\uFE91');
     });
 
     test('Arabic presentation forms are normalized', () {

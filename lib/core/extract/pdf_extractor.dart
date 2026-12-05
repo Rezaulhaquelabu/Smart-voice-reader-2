@@ -4,12 +4,16 @@ import 'dart:ui' as ui;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../document.dart';
 import '../ocr/ocr_service.dart';
-import '../text/arabic_normalizer.dart';
+import 'pdf_paragraphs.dart';
 
 class PdfContent {
-  PdfContent(this.paragraphs, this.ocrPages, this.scannedPages);
+  PdfContent(this.paragraphs, this.sources, this.ocrPages, this.scannedPages);
   final List<String> paragraphs;
+
+  /// Page + character positions for every paragraph (same length).
+  final List<PdfTextSource> sources;
   final List<int> ocrPages;
   final List<int> scannedPages;
 }
@@ -30,6 +34,7 @@ class PdfExtractor {
     await pdfrxFlutterInitialize();
     final doc = await PdfDocument.openFile(path);
     final paragraphs = <String>[];
+    final sources = <PdfTextSource>[];
     final ocrPages = <int>[];
     final scanned = <int>[];
     String? ocrError;
@@ -40,8 +45,10 @@ class PdfExtractor {
         final page = pages[i];
         onProgress?.call(i + 1, pages.length, 'text');
         final raw = await page.loadText();
-        var text = ArabicNormalizer.normalize(raw?.fullText ?? '');
-        final meaningful = text.replaceAll(RegExp(r'\s'), '').length;
+        final rawText = raw?.fullText ?? '';
+        var mapped = PdfParagraphBuilder.build(rawText);
+        var fromOcr = false;
+        final meaningful = rawText.replaceAll(RegExp(r'\s'), '').length;
         final needsOcr = forceOcr || meaningful < scannedThreshold;
         if (needsOcr && ocr != null && ocrError == null) {
           onProgress?.call(i + 1, pages.length, 'ocr');
@@ -50,7 +57,8 @@ class PdfExtractor {
             try {
               final t = await ocr.recognizeFile(img.path);
               if (t.trim().isNotEmpty) {
-                text = t;
+                mapped = PdfParagraphBuilder.build(t);
+                fromOcr = true;
                 ocrPages.add(i + 1);
               } else if (meaningful < scannedThreshold) {
                 scanned.add(i + 1);
@@ -66,13 +74,17 @@ class PdfExtractor {
         } else if (needsOcr && meaningful < scannedThreshold) {
           scanned.add(i + 1);
         }
-        paragraphs.addAll(_pageParagraphs(text));
+        for (final m in mapped) {
+          paragraphs.add(m.text);
+          // OCR text has no positions on the page: keep only the page number.
+          sources.add(PdfTextSource(i + 1, fromOcr ? const [] : m.sourceIndex));
+        }
       }
     } finally {
       await doc.dispose();
     }
     if (ocrError != null && paragraphs.isEmpty) throw OcrException(ocrError);
-    return PdfContent(paragraphs, ocrPages, scanned);
+    return PdfContent(paragraphs, sources, ocrPages, scanned);
   }
 
   /// Renders a page to a temporary PNG at ~300 DPI (longest side ≤ 3500 px).
@@ -105,43 +117,5 @@ class PdfExtractor {
     } finally {
       img.dispose();
     }
-  }
-
-  /// Joins PDF lines into paragraphs: a line ending without sentence
-  /// punctuation followed by a line continues the same paragraph.
-  static List<String> _pageParagraphs(String text) {
-    final lines = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
-    final out = <String>[];
-    final buf = StringBuffer();
-    for (final rawLine in lines) {
-      final line = rawLine.trim();
-      if (line.isEmpty) {
-        if (buf.isNotEmpty) {
-          out.add(buf.toString());
-          buf.clear();
-        }
-        continue;
-      }
-      if (buf.isNotEmpty) {
-        final prev = buf.toString();
-        final endsSentence = RegExp(r'[.!?।॥؟۔:]["”’)\]]*$').hasMatch(prev);
-        if (endsSentence && prev.length > 60) {
-          out.add(prev);
-          buf.clear();
-        } else if (prev.endsWith('-') && !prev.endsWith(' -')) {
-          // Hyphenated line break: join without space.
-          buf
-            ..clear()
-            ..write(prev.substring(0, prev.length - 1));
-          buf.write(line);
-          continue;
-        } else {
-          buf.write(' ');
-        }
-      }
-      buf.write(line);
-    }
-    if (buf.isNotEmpty) out.add(buf.toString());
-    return out;
   }
 }

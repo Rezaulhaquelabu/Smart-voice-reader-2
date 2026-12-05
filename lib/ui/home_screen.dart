@@ -9,6 +9,7 @@ import '../core/document.dart';
 import '../core/document_loader.dart';
 import '../core/extract/txt_extractor.dart';
 import 'export_dialog.dart';
+import 'pdf_reader_view.dart';
 import 'player_bar.dart';
 import 'reader_view.dart';
 import 'settings_screen.dart';
@@ -151,6 +152,12 @@ class _HomeScreenState extends State<HomeScreen> {
           appBar: AppBar(
             title: Text(doc?.title ?? 'Smart voice reader by Dr. Reza', overflow: TextOverflow.ellipsis),
             actions: [
+              if (doc != null && doc.hasPdfLayout)
+                IconButton(
+                  tooltip: s.reader.pdfView ? 'Text view' : 'PDF view',
+                  icon: Icon(s.reader.pdfView ? Icons.article_outlined : Icons.picture_as_pdf_outlined),
+                  onPressed: () => s.reader.pdfView = !s.reader.pdfView,
+                ),
               IconButton(tooltip: 'Open file', icon: const Icon(Icons.folder_open), onPressed: _pickFile),
               PopupMenuButton<String>(
                 onSelected: (v) async {
@@ -177,7 +184,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          body: doc == null ? _welcome(s) : const ReaderView(),
+          body: doc == null
+              ? _welcome(s)
+              : (doc.hasPdfLayout && s.reader.pdfView)
+                  ? PdfReaderView(key: ValueKey('pdf:${doc.sourcePath}'))
+                  : const ReaderView(),
           bottomNavigationBar: doc == null ? null : const PlayerBar(),
         );
       },

@@ -65,6 +65,15 @@ class ReaderController extends ChangeNotifier {
   final _warnedLangs = <Lang>{};
   double _lastSpeed = 1.0;
 
+  /// For PDFs: show the original pages (true) or the extracted text (false).
+  bool _pdfView = true;
+  bool get pdfView => _pdfView;
+  set pdfView(bool v) {
+    if (v == _pdfView) return;
+    _pdfView = v;
+    notifyListeners();
+  }
+
   bool get isActive => _state == PlaybackState.playing || _state == PlaybackState.loading;
 
   void open(ReaderDocument doc) {

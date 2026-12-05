@@ -23,6 +23,13 @@ class ArabicNormalizer {
     return sb.toString();
   }
 
+  /// Replacement for a single UTF-16 code unit, or null if unchanged.
+  /// Returns '' for characters that should be dropped (BOM).
+  static String? mapUnit(int c) {
+    if (c == 0xFEFF) return '';
+    return _map[c];
+  }
+
   static const _map = <int, String>{
   0xFB50: '\u0671',
   0xFB51: '\u0671',
