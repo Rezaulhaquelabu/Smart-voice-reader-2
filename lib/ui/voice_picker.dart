@@ -1,8 +1,10 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../app_services.dart';
 import '../core/text/lang.dart';
+import '../core/tts/bangladeshi_voice_engine.dart';
 import '../core/tts/tts_models.dart';
 
 const sampleSentences = {
@@ -81,7 +83,7 @@ class _LanguageVoiceTileState extends State<LanguageVoiceTile> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final engineId = s.settings.engineFor(widget.lang);
+    final engineId = s.hub.engineIdFor(widget.lang);
     if (_engineLoaded != engineId) _load(s, engineId);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -97,7 +99,7 @@ class _LanguageVoiceTileState extends State<LanguageVoiceTile> {
                 value: engineId,
                 underline: const SizedBox(),
                 items: [
-                  for (final e in s.hub.engines)
+                  for (final e in s.hub.enginesFor(widget.lang))
                     DropdownMenuItem(value: e.id, child: Text(e.displayName)),
                 ],
                 onChanged: (v) {
@@ -150,9 +152,126 @@ class _LanguageVoiceTileState extends State<LanguageVoiceTile> {
                 ]);
               },
             ),
+            if (engineId == EngineIds.bdvoice)
+              _BanglaPackPanel(
+                onChanged: () {
+                  s.hub.invalidateVoices(EngineIds.bdvoice);
+                  setState(() => _load(s, engineId, refresh: true));
+                },
+              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Download / import / remove the offline Bangladeshi voice files.
+class _BanglaPackPanel extends StatefulWidget {
+  const _BanglaPackPanel({required this.onChanged});
+  final VoidCallback onChanged;
+
+  @override
+  State<_BanglaPackPanel> createState() => _BanglaPackPanelState();
+}
+
+class _BanglaPackPanelState extends State<_BanglaPackPanel> {
+  final _progress = <String, double>{};
+  final _cancel = <String>{};
+  late Future<Map<String, bool>> _installed = _check();
+
+  Future<Map<String, bool>> _check() async => {
+        for (final p in BangladeshiVoiceEngine.packs) p.id: await BangladeshiVoiceEngine.isInstalled(p.id),
+      };
+
+  void _refresh() {
+    setState(() => _installed = _check());
+    widget.onChanged();
+  }
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<void> _download(BanglaVoicePack p) async {
+    setState(() {
+      _progress[p.id] = 0;
+      _cancel.remove(p.id);
+    });
+    try {
+      await BangladeshiVoiceEngine.download(p.id,
+          onProgress: (v) {
+            if (mounted) setState(() => _progress[p.id] = v);
+          },
+          cancelled: () => _cancel.contains(p.id));
+      _toast('ডাউনলোড সম্পূর্ণ। এখন ইন্টারনেট ছাড়াই বাংলা পড়বে।');
+    } catch (e) {
+      _toast('$e');
+    } finally {
+      if (mounted) setState(() => _progress.remove(p.id));
+      _refresh();
+    }
+  }
+
+  Future<void> _import(BanglaVoicePack p) async {
+    final r = await FilePicker.platform.pickFiles(type: FileType.any, dialogTitle: 'model.onnx ফাইলটি বেছে নিন');
+    final path = r?.files.single.path;
+    if (path == null) return;
+    try {
+      await BangladeshiVoiceEngine.importFile(p.id, path);
+      _toast('কণ্ঠ যোগ হয়েছে।');
+    } catch (e) {
+      _toast('$e');
+    }
+    _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, bool>>(
+      future: _installed,
+      builder: (context, snap) {
+        final inst = snap.data ?? const {};
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final p in BangladeshiVoiceEngine.packs) ...[
+              const Divider(),
+              Text(p.name, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              if (_progress.containsKey(p.id)) ...[
+                LinearProgressIndicator(value: _progress[p.id]),
+                Row(children: [
+                  Text('${((_progress[p.id] ?? 0) * 100).round()}% (${(p.bytes / 1e6).round()} MB)'),
+                  const Spacer(),
+                  TextButton(onPressed: () => setState(() => _cancel.add(p.id)), child: const Text('Cancel')),
+                ]),
+              ] else if (inst[p.id] == true)
+                Row(children: [
+                  const Icon(Icons.offline_pin, color: Colors.green, size: 20),
+                  const SizedBox(width: 6),
+                  const Expanded(child: Text('ডাউনলোড করা আছে, অফলাইনে চলবে')),
+                  TextButton(
+                    onPressed: () async {
+                      await BangladeshiVoiceEngine.remove(p.id);
+                      _refresh();
+                    },
+                    child: const Text('মুছুন'),
+                  ),
+                ])
+              else
+                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  FilledButton.icon(
+                    onPressed: () => _download(p),
+                    icon: const Icon(Icons.download),
+                    label: Text('Download (${(p.bytes / 1e6).round()} MB)'),
+                  ),
+                  OutlinedButton(onPressed: () => _import(p), child: const Text('ফাইল থেকে যোগ করুন')),
+                ]),
+              const SizedBox(height: 4),
+              Text(p.credit, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -12,6 +12,9 @@ extension AudioFormatX on AudioFormat {
 class EngineIds {
   /// Built-in OS speech: Android TextToSpeech, or Windows OneCore/SAPI.
   static const system = 'system';
+
+  /// Offline Bangladeshi Bangla voices bundled with the app (sherpa-onnx).
+  static const bdvoice = 'bdvoice';
   static const azure = 'azure';
   static const google = 'google';
 }

@@ -69,6 +69,7 @@ class _VoiceCheckScreenState extends State<VoiceCheckScreen> {
         note = e.isOnline ? 'key not set' : 'engine not available';
       }
       for (final l in Lang.values) {
+        if (!s.hub.enginesFor(l).contains(e)) continue;
         final vs = voices.where((v) => l.matchesLocale(v.locale)).toList();
         var n = note;
         if (e is AndroidSystemEngine && avail) {
@@ -156,13 +157,14 @@ class _VoiceCheckScreenState extends State<VoiceCheckScreen> {
                 ListTile(
                   leading: IconButton.filledTonal(icon: const Icon(Icons.volume_up), onPressed: () => _test(l)),
                   title: Text(sampleSentences[l]!, textDirection: l.isRtl ? TextDirection.rtl : TextDirection.ltr),
-                  subtitle: Text(_testResult[l] ?? '${l.nativeName}: ${s.settings.engineFor(l)}'),
+                  subtitle: Text(_testResult[l] ?? '${l.nativeName}: ${s.hub.engineById(s.hub.engineIdFor(l)).displayName}'),
                 ),
               const Divider(height: 32),
               if (sys is AndroidSystemEngine) ...[
                 Text('Android', style: Theme.of(context).textTheme.titleMedium),
                 const Text(
-                    'বাংলা ও আরবি অফলাইনে পড়তে "Speech Services by Google" অ্যাপে ভাষাগুলো ডাউনলোড করুন। '
+                    'বাংলা: Settings → বাংলা থেকে বাংলাদেশি কণ্ঠ একবার Download করুন। '
+                    'আরবি অফলাইনে পড়তে "Speech Services by Google" অ্যাপে আরবি ডাউনলোড করুন। '
                     'ডাউনলোডের পর এখানে Re-check চাপুন।'),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
@@ -175,7 +177,7 @@ class _VoiceCheckScreenState extends State<VoiceCheckScreen> {
                 const Text(
                     '• English ভয়েস Windows-এ আগে থেকেই থাকে।\n'
                     '• আরবি: Settings → Time & language → Speech → Add voices → Arabic (Hoda / Naayf)।\n'
-                    '• বাংলা: Windows-এ কোনো বাংলা TTS ভয়েস নেই — Settings-এ Azure বা Google key দিন (online)।'),
+                    '• বাংলা: Settings → বাংলা থেকে বাংলাদেশি কণ্ঠ একবার Download করুন, এরপর অফলাইনে চলবে।'),
               ],
               const Divider(height: 32),
               Text('OCR', style: Theme.of(context).textTheme.titleMedium),

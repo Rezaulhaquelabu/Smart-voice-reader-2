@@ -15,6 +15,7 @@ import 'package:smart_voice_reader/core/extract/html_extractor.dart';
 import 'package:smart_voice_reader/core/extract/pdf_paragraphs.dart';
 import 'package:smart_voice_reader/core/extract/txt_extractor.dart';
 import 'package:smart_voice_reader/core/text/arabic_normalizer.dart';
+import 'package:smart_voice_reader/core/text/bangla_numbers.dart';
 import 'package:smart_voice_reader/core/text/lang.dart';
 import 'package:smart_voice_reader/core/text/language_segmenter.dart';
 import 'package:smart_voice_reader/core/text/word_estimator.dart';
@@ -171,6 +172,16 @@ void main() {
       final j = Mp3.concat([a, b]);
       expect(Mp3.duration(j), Mp3.duration(Mp3.frames(a)) + Mp3.duration(Mp3.frames(b)));
     });
+  });
+
+  test('Bangla numbers are spoken as words', () {
+    expect(BanglaNumbers.expand('২০২৬ সালে'), 'দুই হাজার ছাব্বিশ সালে');
+    expect(BanglaNumbers.expand('৩.৫ ঘণ্টা'), 'তিন দশমিক পাঁচ ঘণ্টা');
+    expect(BanglaNumbers.expand('১,২৫,০০০ টাকা'), 'এক লাখ পঁচিশ হাজার টাকা');
+    expect(BanglaNumbers.expand('৭ জন'), 'সাত জন');
+    expect(BanglaNumbers.expand('01711'), 'শূন্য এক সাত এক এক');
+    expect(BanglaNumbers.words(105), 'একশো পাঁচ');
+    expect(BanglaNumbers.words(30000000), 'তিন কোটি');
   });
 
   test('Azure SSML escapes text and sets rate', () {

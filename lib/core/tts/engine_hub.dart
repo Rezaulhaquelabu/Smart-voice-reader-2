@@ -9,6 +9,7 @@ import '../settings.dart';
 import '../text/lang.dart';
 import 'android_system_engine.dart';
 import 'azure_engine.dart';
+import 'bangladeshi_voice_engine.dart';
 import 'google_engine.dart';
 import 'tts_models.dart';
 import 'windows_system_engine.dart';
@@ -44,6 +45,7 @@ class EngineHub {
     system = Platform.isAndroid ? AndroidSystemEngine(enginePackage: settings.androidEngine) : WindowsSystemEngine();
     azure = AzureTtsEngine(key: settings.azureKey, region: settings.azureRegion);
     google = GoogleTtsEngine(apiKey: settings.googleKey);
+    bdvoice = BangladeshiVoiceEngine();
     settings.addListener(_syncKeys);
   }
 
@@ -51,15 +53,24 @@ class EngineHub {
   late final TtsEngine system;
   late final AzureTtsEngine azure;
   late final GoogleTtsEngine google;
+  late final BangladeshiVoiceEngine bdvoice;
 
   Directory? _cacheDir;
   final _voiceCache = <String, List<TtsVoice>>{};
 
-  List<TtsEngine> get engines => [system, azure, google];
+  List<TtsEngine> get engines => [system, bdvoice, azure, google];
+
+  /// Engines offered for a language. Bangla uses only the app's own
+  /// Bangladeshi voices; English and Arabic use the device/online engines.
+  List<TtsEngine> enginesFor(Lang l) => l == Lang.bn ? [bdvoice] : [system, azure, google];
+
+  /// Engine id actually used for [l].
+  String engineIdFor(Lang l) => l == Lang.bn ? EngineIds.bdvoice : settings.engineFor(l) == EngineIds.bdvoice ? EngineIds.system : settings.engineFor(l);
 
   TtsEngine engineById(String id) => switch (id) {
         EngineIds.azure => azure,
         EngineIds.google => google,
+        EngineIds.bdvoice => bdvoice,
         _ => system,
       };
 
@@ -109,6 +120,9 @@ class EngineHub {
   }
 
   static const _preferred = {
+    EngineIds.bdvoice: {
+      Lang.bn: [BangladeshiVoiceEngine.defaultPackId],
+    },
     EngineIds.azure: {
       Lang.bn: ['bn-BD-NabanitaNeural', 'bn-BD-PradeepNeural', 'bn-IN-TanishaaNeural'],
       Lang.ar: ['ar-SA-ZariyahNeural', 'ar-SA-HamedNeural', 'ar-EG-SalmaNeural'],
@@ -151,7 +165,18 @@ class EngineHub {
 
   /// Engine + voice for [lang] following the user's settings.
   Future<(TtsEngine, TtsVoice)> resolve(Lang lang) async {
-    final engine = engineById(settings.engineFor(lang));
+    final engine = engineById(engineIdFor(lang));
+    if (engine.id == EngineIds.bdvoice) {
+      final v = await voiceFor(engine.id, lang);
+      if (v == null || !await engine.isAvailable()) {
+        throw NoVoiceException(lang, 'এই ডিভাইসে বাংলাদেশি বাংলা কণ্ঠ চালানো যাচ্ছে না।');
+      }
+      if (!v.installed) {
+        throw NoVoiceException(lang,
+            'বাংলা কণ্ঠটি একবার ডাউনলোড করতে হবে (প্রায় ১১৪ MB): ⋮ → Settings → বাংলা → Download। এরপর ইন্টারনেট ছাড়াই চলবে।');
+      }
+      return (engine, v);
+    }
     if (await engine.isAvailable()) {
       final v = await voiceFor(engine.id, lang);
       if (v != null) return (engine, v);

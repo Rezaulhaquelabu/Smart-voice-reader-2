@@ -52,8 +52,7 @@ class ExportService {
       try {
         final (engine, _) = await hub.resolve(l);
         if (!engine.formats.contains(AudioFormat.mp3)) {
-          return 'MP3 needs an online voice (Azure/Google) for ${l.nativeName} on Android — '
-              'Android cannot encode MP3 offline. Choose WAV, or select an online engine for ${l.nativeName}.';
+          return 'Android-এ ${l.nativeName} অফলাইন কণ্ঠ দিয়ে MP3 তৈরি করা যায় না। WAV বেছে নিন।';
         }
       } on NoVoiceException {
         // Will be skipped.
