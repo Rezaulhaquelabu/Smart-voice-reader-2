@@ -24,6 +24,9 @@ dependencies:
   shared_preferences: ^2.3.3
   http: ^1.2.2
 
+  # Offline Bangladeshi Bangla voices (VITS via sherpa-onnx, Android + Windows)
+  sherpa_onnx: ^2.0.3
+
   # UI
   scrollable_positioned_list: ^0.3.8
 
@@ -37,6 +40,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/windows/tts_host.ps1
+    - assets/voices/bn_vits_tokens.txt
   fonts:
     - family: NotoSansBengali
       fonts:

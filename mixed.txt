@@ -1,0 +1,7 @@
+আমার সোনার বাংলা, আমি তোমায় ভালোবাসি। This is an English sentence. بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+
+Flutter একটি cross-platform framework। আজ ৩.৫ ঘণ্টা কাজ হলো.
+
+قُلْ هُوَ ٱللَّهُ أَحَدٌ؟ Then English again (with brackets).
+
+Version 3.14 is out! Dr. Rahman said: "ok".
